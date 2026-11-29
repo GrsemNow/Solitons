@@ -61,7 +61,7 @@ def main():
 
 
     # ОБЩЕЕ
-    params_v = make_params(e=1.0, lam=4.05, v=1.0, n=1)
+    params_v = make_params(e=1.0, lam=10, v=1.0, n=1)
     
     rho_grid = np.linspace(1e-5, 6.0, 500)
     # создание функции невязки
