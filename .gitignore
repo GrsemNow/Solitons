@@ -1,7 +1,5 @@
-# LaTex files
-*.aux
-*.log
-*.out
-*.pdf
-*.tex
-
+latex/
+tmp/
+__pycache__/
+*.pyc
+.dev-profile*
