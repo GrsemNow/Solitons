@@ -65,10 +65,20 @@ def vortex_series(params, Cf, Ca, N):
 
     return u, w
 
-def exp(a, n):
-    return np.array([a**k / factorial(k) for k in range(n)])
+def exp(a, N):
+    return np.array([a**k / factorial(k) for k in range(N+1)])
 
-def phi_square(u, n, v, alpha, N):
+def binomial(a, x, N):
+    coefs = np.zeros(N+1)
+    coefs[0] = 1.0
+
+    for k in range(1, N+1):
+        coefs[k] = coefs[k-1] * x * (a-k+1) / k
+
+    return coefs
+
+
+def phi_series(u, n, v, alpha, N):
     f = np.zeros(N+1)
     
     for k in range(len(u)):
@@ -77,14 +87,18 @@ def phi_square(u, n, v, alpha, N):
             break
         f[power] = u[k]
 
-    h = -f[:]
+    h = -f
     h[0] = v
+    
+    exp_coef = exp(alpha, N)
+    sqrt_coef = binomial(0.5, alpha, N)
+    
+    phi_e = np.array([conv(h, exp_coef, k) for k in range(N+1)])
+    phi = np.array([conv(phi_e, sqrt_coef, k) for k in range(N+1)])
 
-    phi = np.array([conv(h, exp(alpha, N+1), k) for k in range(N+1)])
+    return phi
 
-    return np.array([conv(phi, phi, k) for k in range(len(phi))])
-
-def psi_square(w, n, beta, N):
+def psi_series(w, n, beta, N):
     a = np.zeros(N + 1)
 
     for k in range(len(w)):
@@ -95,18 +109,74 @@ def psi_square(w, n, beta, N):
 
     g = -a.copy()
     g[0] = n
+    
+    exp_coef = exp(beta, N)
+    sqrt_coef = binomial(-0.5, beta, N)
+    
+    psi_e = np.array([conv(g, exp_coef, k) for k in range(N+1)])
+    psi = np.array([conv(psi_e, sqrt_coef, k) for k in range(N+1)])
 
-    psi = np.array([conv(g, exp(beta, N+1), k) for k in range(N + 1)])
+    return psi
 
-    return np.array([conv(psi, psi, k) for k in range(N + 1)])
 
-def vortex_fnc(r, p_phi_sq, q_phi_sq, p_psi_sq, q_psi_sq, v, n, alpha, beta):
-    Phi = sum(p_phi_sq[k] * r**k for k in range(len(p_phi_sq))) / sum(q_phi_sq[k] * r**k for i in range(len(q_phi_sq)))
+def vortex_fnc(r, p_phi, q_phi, p_psi, q_psi, v, n, alpha, beta):
+    P_phi = sum(p_phi[k] * r**k for k in range(len(p_phi))) 
+    Q_phi = sum(q_phi[k] * r**k for k in range(len(q_phi)))
+    P_psi = sum(p_psi[k] * r**k for k in range(len(p_psi)))
+    Q_psi = sum(q_psi[k] * r**k for k in range(len(q_psi)))
+    
+    dP_phi = sum(k * p_phi[k] * r**(k-1) for k in range(1, len(p_phi))) 
+    dQ_phi = sum(k * q_phi[k] * r**(k-1) for k in range(1, len(q_phi)))
+    dP_psi = sum(k * p_psi[k] * r**(k-1) for k in range(1, len(p_psi)))
+    dQ_psi = sum(k * q_psi[k] * r**(k-1) for k in range(1, len(q_psi)))
 
-    Psi = sum(p_psi_sq[k] * r**k for k in range(len(p_psi_sq))) / sum(q_psi_sq[k] * r**k for i in range(len(q_psi_sq)))
+    ddP_phi = sum(k * (k-1) * p_phi[k] * r**(k-2) for k in range(2, len(p_phi))) 
+    ddQ_phi = sum(k * (k-1) * q_phi[k] * r**(k-2) for k in range(2, len(q_phi)))
+    ddP_psi = sum(k * (k-1) * p_psi[k] * r**(k-2) for k in range(2, len(p_psi)))
+    ddQ_psi = sum(k * (k-1) * q_psi[k] * r**(k-2) for k in range(2, len(q_psi)))
+    
+    g_phi = (
+            -alpha 
+            - alpha / (2 * (1 + alpha * r)) 
+            + dP_phi/P_phi - dQ_phi/Q_phi
+    )
 
-    f = v - np.exp(-alpha * r) * np.sqrt(Phi)
-    a = n - np.exp(-beta * r) * np.sqrt(Psi)
+    dg_phi = (
+            alpha**2 / (2 * (1 + alpha * r)**2)
+            + ddP_phi/P_phi - (dP_phi/P_phi)**2
+            - ddQ_phi/Q_phi + (dQ_phi/Q_phi)**2
+    )
+    
+    g_psi = (
+        -beta
+        + beta / (2 * (1 + beta*r))
+        + dP_psi/P_psi - dQ_psi/Q_psi
+    )
 
-    return f, a
+    dg_psi = (
+        -beta**2 / (2 * (1 + beta*r)**2)
+        + ddP_psi/P_psi - (dP_psi/P_psi)**2
+        - ddQ_psi/Q_psi + (dQ_psi/Q_psi)**2
+    )
+
+    y_phi = np.exp(-alpha*r) * (P_phi/Q_phi) / np.sqrt(1 + alpha*r)
+    y_psi = np.exp(-beta*r) * np.sqrt(1 + beta*r) * (P_psi/Q_psi)
+
+    f = v - y_phi
+    a = n - y_psi
+
+    df = -y_phi * g_phi
+    da = -y_psi * g_psi
+
+    ddf = -y_phi * (g_phi**2 + dg_phi)
+    dda = -y_psi * (g_psi**2 + dg_psi)
+
+    return (f, df, ddf), (a, da, dda)
+
+
+def res_functional(x, Rf, Ra):
+    argument = (Rf**2 + Ra**2) / (1.0-x)**2 
+    return np.trapezoid(argument, x)
+
+
 
