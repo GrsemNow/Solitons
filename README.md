@@ -1,8 +1,8 @@
 # Решение задачи основного BPS состояния вихря Абрикосова
 
-![График BPS n=1](img/bps_graph_n1.svg)
+![График BPS n=1](img/bps_graph_n1.pdf)
 
-![График BPS n=2](img/bps_graph_n2.svg)
+![График BPS n=2](img/bps_graph_n2.pdf)
 
-![График BPS n=3](img/bps_graph_n3.svg)
+![График BPS n=3](img/bps_graph_n3.pdf)
 Более высокие по отклонению значения $\lambda$ пока не удалось сделать, RK4 метод численно взрыввается.
