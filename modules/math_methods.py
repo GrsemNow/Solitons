@@ -80,3 +80,5 @@ def newton(f, x0, h=1e-7):
         yield True, xn, np.linalg.norm(fx), np.linalg.norm(step)
 
         x = xn
+
+
