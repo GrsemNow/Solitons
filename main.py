@@ -10,7 +10,7 @@ from modules.pade import *
 def main_bps(n):
     # ингициализация
     #params = VORTEX_DEFAULT
-    rho_grid = np.geomspace(1e-5, 10, 5000)
+    rho_grid = np.geomspace(1e-5, 12, 5000)
     params = make_params(n=n, v=1.0, lam=4.0, e=1.0) 
     # создание функции невязки
     res_bps = make_bps_res(params, rho_grid)
@@ -53,10 +53,11 @@ def main_bps(n):
     # графики полей
     fig, ax = plt.subplots(figsize=(10, 5))
 
-    ax.plot(rho_grid, f_sol, color="blue", label="f_sol")
-    ax.plot(rho_grid, a_sol, color="red", label="a_sol")
-
+    ax.plot(rho_grid, f_sol, color="blue", label="f(r})")
+    ax.plot(rho_grid, a_sol, color="red", label="a(r)")
+    ax.set_title(f"BPS: n={n}, v=1.0")
     ax.legend()
+    ax.set_xlabel("r")
     ax.grid()
     
     #plt.show()
@@ -129,7 +130,7 @@ def main_vortex():
 
 
 if __name__ == "__main__":
-    par = [1,2,3,1.5]
+    par = [1,2,3]
     lst_bps = [f"{a} = {main_bps(a)}" for a in par]
 
     print('\n'.join(lst_bps))
