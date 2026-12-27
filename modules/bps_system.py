@@ -1,9 +1,8 @@
 """
-Здесь описывается вихрь в основном состоянии,
-описываемый уравнениями Богомольного.
+Основное состояние.
 Система имеет вид:
-    | f' = f/p (n - a)
-    | a' = e^2 p (v^2 - f^2)
+    | f' = f/r (n - a)
+    | a' = e^2 r (v^2 - f^2)
 Начальные условия:
     | f(r->0) = C * r^n
     | a(r->0) = 1/2 * (evr)^2
@@ -17,7 +16,6 @@ from modules.math_methods import integrate, rk4_step
 
 
 def make_bps_rhs(params):
-    """Создание правой части уравнения"""
     e = params['e']  # P.S. lam = 4e^2
     v = params['v']
     n = params['n']
@@ -31,8 +29,7 @@ def make_bps_rhs(params):
     return rhs
 
 
-def make_bps_init(params, rho_min, C):
-    """Создание вектора граничных условий"""
+def make_bps_init(params, rho_min, C): # граничные
     e = params['e']
     v = params['v']
     n = params['n']
@@ -44,7 +41,6 @@ def make_bps_init(params, rho_min, C):
 
 
 def make_bps_res(params, rho_grid):
-    """"""
     rho_min = rho_grid[0]
     v = params['v']
     rhs = make_bps_rhs(params)
